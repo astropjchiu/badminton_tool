@@ -22,10 +22,10 @@ button:disabled{opacity:.4;cursor:default}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--bd);border-radius:20px;padding:3px 6px 3px 10px;margin:3px}
 .chip i{font-style:normal;font-size:12px;color:#fff;border-radius:10px;padding:0 6px}
 .A{background:var(--ca)}.B{background:var(--cb)}
-.chip button{border:0;background:none;color:var(--mu);cursor:pointer;font-size:22px;padding:2px 10px}.cc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:center}.cc h3{margin:0 0 6px;font-size:20px}.warn{color:#d33;font-size:14px}.nx{font-size:15px;color:var(--mu);margin:6px 0}
+.chip button{border:0;background:none;color:var(--mu);cursor:pointer;font-size:22px;padding:2px 10px}.cc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px;text-align:center}.cc h3{margin:0;font-size:18px}.warn{color:#d33;font-size:12px}.nx{font-size:13px;color:var(--mu);margin:6px 0}.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}.sheet>div{background:var(--card);width:100%;max-width:760px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}
 label.ck{display:flex;gap:8px;padding:4px 0;align-items:center}
 .mu{color:var(--mu);font-size:13px}
-.courts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.courts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
 .court{text-align:center;font-weight:600}
 svg{width:100%;max-width:340px;height:auto}
 table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left}
@@ -33,7 +33,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px so
 .hide{display:none}.tgs{display:flex;flex-wrap:wrap;gap:8px}.tg{min-height:44px;padding:8px 16px;border:1px solid var(--bd);border-radius:22px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px;cursor:pointer}.tg.on{background:var(--ac);border-color:var(--ac);color:#fff}
 </style></head><body><main>
 <h1>🏸 羽球排點小幫手</h1>
-<nav><button data-t="s" class="on">賽前設定</button><button data-t="m">對戰場次</button><button data-t="t">出賽統計</button></nav>
+<nav><button data-t="s" class="on">設定</button><button data-t="m">對戰</button><button data-t="t">統計</button></nav>
 
 <section id="s">
 <div class="card"><h2>① 球員</h2>
@@ -46,7 +46,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px so
 <div class="row"><select id="nc"></select><span id="cn" class="mu"></span></div></div>
 <div class="card"><h2>③ 排點方式</h2><div id="crit" class="tgs"></div></div>
 <div class="card"><h2>④ 一次生成幾場</h2>
-<div class="row"><input id="bn" type="number" min="1" max="30" style="width:80px"><span class="mu">一「場」＝所有場地同時開打的一輪</span></div></div>
+<div class="row"><input id="bn" type="number" min="1" max="30" style="width:80px"><span class="mu">生成每場地接下來的n場比賽組合</span></div></div>
 <div class="row"><button class="b p" id="gen" style="flex:1;padding:12px">生成</button><button class="b" id="reset">清除全部排點</button></div>
 <div id="msg" class="mu" style="margin-top:8px"></div>
 </section>
@@ -126,9 +126,9 @@ function gen(){
 
 function court(c){
  const n=(id,x,y)=>{const p=P(id);if(!p)return"";const nm=esc(p.name);
-  return`<text x="${x}" y="${y}" text-anchor="middle" font-size="${Math.max(11,Math.min(26,Math.floor(84/[...p.name].length)))}" font-weight="700" fill="#fff">${nm}</text>`};
+  return`<text x="${x}" y="${y}" text-anchor="middle" font-size="${Math.max(11,Math.min(34,Math.floor(86/[...p.name].length)))}" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.55)" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${nm}</text>`};
  return`<svg viewBox="0 0 200 300"><rect x="2" y="2" width="196" height="296" rx="8" fill="var(--court)"/>
- <g stroke="#fff" stroke-width="2" fill="none"><rect x="12" y="12" width="176" height="276"/><line x1="12" y1="110" x2="188" y2="110"/><line x1="12" y1="190" x2="188" y2="190"/><line x1="100" y1="12" x2="100" y2="110"/><line x1="100" y1="190" x2="100" y2="288"/></g>
+ <g stroke="#fff" stroke-width="2" fill="none"><rect x="12" y="12" width="176" height="276"/><line x1="25" y1="12" x2="25" y2="288"/><line x1="175" y1="12" x2="175" y2="288"/><line x1="12" y1="28" x2="188" y2="28"/><line x1="12" y1="272" x2="188" y2="272"/><line x1="12" y1="110" x2="188" y2="110"/><line x1="12" y1="190" x2="188" y2="190"/><line x1="100" y1="12" x2="100" y2="110"/><line x1="100" y1="190" x2="100" y2="288"/></g>
  <line x1="4" y1="150" x2="196" y2="150" stroke="#fff" stroke-width="4" stroke-dasharray="4 3"/>
  ${n(c.t1[0],56,82)}${n(c.t1[1],144,82)}${n(c.t2[0],56,237)}${n(c.t2[1],144,237)}</svg>`;
 }
@@ -136,8 +136,8 @@ let ER=0,EO=false;
 function setP(r,ci,t,k,id){const R=S.rounds[r],m=R[ci],old=m[t][k];R.forEach(c=>["t1","t2"].forEach(tt=>[0,1].forEach(q=>{if(c[tt][q]===id)c[tt][q]=old})));m[t][k]=id;save();renderM()}
 function renderM(){
  const el=$("#m"),n=S.rounds.length;
- if(!n){el.innerHTML='<div class="card mu">還沒有排點結果，請先到「賽前設定」按生成。</div>';return}
- const nc=Math.max(...S.rounds.map(r=>r.length)),nm=id=>esc(P(id)?P(id).name:"?"),tm=m=>m.t1.map(nm).join("＋")+" vs "+m.t2.map(nm).join("＋");
+ if(!n){el.innerHTML='<div class="card mu">還沒有排點結果，請先到「設定」按生成。</div>';return}
+ const ss=$("#m .sheet>div"),st0=ss?ss.scrollTop:0;const nc=Math.max(...S.rounds.map(r=>r.length)),nm=id=>esc(P(id)?P(id).name:"?"),tm=m=>m.t1.map(nm).join("＋")+" vs "+m.t2.map(nm).join("＋");
  const cu=ci=>{const m=S.rounds[S.cur[ci]]&&S.rounds[S.cur[ci]][ci];return m?[...m.t1,...m.t2]:[]};
  const clash=(ids,ci)=>{const o=[];for(let cj=0;cj<nc;cj++)if(cj!==ci)cu(cj).forEach(x=>{if(ids.includes(x))o.push(nm(x)+" 還在 "+L(cj))});return o.join("、")};
  const busy=new Set();for(let ci=0;ci<nc;ci++)cu(ci).forEach(x=>busy.add(x));
@@ -146,20 +146,20 @@ function renderM(){
   const i=S.cur[ci],m=S.rounds[i]&&S.rounds[i][ci],nx=S.rounds[i+1]&&S.rounds[i+1][ci];
   if(!m){h+=`<div class="cc"><h3>${L(ci)}</h3><div style="font-size:18px">已打完</div><button class="b p" data-more style="width:100%;margin-top:8px">再生成 ${S.batch} 場</button><button class="b" data-prev="${ci}" style="width:100%;margin-top:8px" ${i?"":"disabled"}>← 上一場</button></div>`;continue}
   const w1=clash([...m.t1,...m.t2],ci),w2=nx?clash([...nx.t1,...nx.t2],ci):"";
-  h+=`<div class="cc"><h3>${L(ci)} <span class="mu">第 ${i+1} 場／共 ${n} 場</span></h3>${court(m)}${w1?`<div class="warn">⚠ ${w1}</div>`:""}<div class="nx">下一場：${nx?tm(nx):"（尚無，請再生成）"}</div>${w2?`<div class="warn">⚠ ${w2}</div>`:""}<div class="row"><button class="b" data-prev="${ci}" ${i?"":"disabled"}>←</button><button class="b p" data-n="${ci}" style="flex:1;min-height:52px;font-weight:700">本場結束，下一場 →</button><button class="b" data-ed="${ci}">✎</button></div></div>`}
+  h+=`<div class="cc"><h3>${L(ci)}</h3><div class="mu" style="margin-bottom:4px">第 ${i+1}／${n} 場</div>${court(m)}${w1?`<div class="warn">⚠ ${w1}</div>`:""}<div class="nx">下一場：${nx?tm(nx):"（尚無，請再生成）"}</div>${w2?`<div class="warn">⚠ ${w2}</div>`:""}<button class="b p" data-n="${ci}" style="width:100%;min-height:48px;font-weight:700;padding:6px">本場結束 →</button><div class="row" style="margin-top:6px;flex-wrap:nowrap"><button class="b" data-prev="${ci}" style="flex:1;padding:6px" ${i?"":"disabled"}>← 上一場</button><button class="b" data-ed="${ci}" style="flex:1;padding:6px">✎ 調整</button></div></div>`}
  h+='</div>';
  const rest=S.players.filter(p=>!busy.has(p.id)).map(p=>esc(p.name)).join("、");
  h+=`<div class="card" style="margin-top:12px"><h2>目前休息</h2><div style="font-size:20px;font-weight:600">${rest||"無"}</div></div><div class="row"><button class="b" data-more>再生成 ${S.batch} 場</button><button class="b" id="eb">✎ 手動調整</button></div>`;
  if(EO){ER=Math.min(ER,n-1);const R=S.rounds[ER],on=new Set(R.flatMap(c=>[...c.t1,...c.t2]));
   const sel=(ci,t,k,v)=>`<select data-e="${ci},${t},${k}" style="flex:1;min-width:0">${S.players.map(p=>`<option value="${p.id}" ${p.id===v?"selected":""}>${esc(p.name)}</option>`).join("")}</select>`;
-  h+=`<div class="card" style="margin-top:12px"><h2>✎ 手動調整</h2><div class="row"><span>調整第</span><select id="er">${Array.from({length:n},(_,i)=>`<option value="${i}" ${i===ER?"selected":""}>${i+1}</option>`).join("")}</select><span>場</span></div><div class="mu" style="margin:6px 0">選到本場已在其他位置的人會自動對調；選休息中的人則換下原本的人。</div>${R.map((c,ci)=>`<div style="margin:10px 0"><b>${L(ci)}</b><div class="row" style="flex-wrap:nowrap;margin-top:4px"><span>隊1</span>${sel(ci,"t1",0,c.t1[0])}${sel(ci,"t1",1,c.t1[1])}</div><div class="row" style="flex-wrap:nowrap;margin-top:4px"><span>隊2</span>${sel(ci,"t2",0,c.t2[0])}${sel(ci,"t2",1,c.t2[1])}</div></div>`).join("")}<div class="mu">本場休息：${S.players.filter(p=>!on.has(p.id)).map(p=>esc(p.name)).join("、")||"無"}</div></div>`}
- el.innerHTML=h;
+  h+=`<div class="sheet" id="sh"><div><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">✎ 手動調整</h2><button class="b p" id="ok">完成</button></div><div class="row"><span>調整第</span><select id="er">${Array.from({length:n},(_,i)=>`<option value="${i}" ${i===ER?"selected":""}>${i+1}</option>`).join("")}</select><span>場</span></div><div class="mu" style="margin:6px 0">選到本場已在其他位置的人會自動對調；選休息中的人則換下原本的人。</div>${R.map((c,ci)=>`<div style="margin:10px 0"><b>${L(ci)}</b><div class="row" style="flex-wrap:nowrap;margin-top:4px"><span>隊1</span>${sel(ci,"t1",0,c.t1[0])}${sel(ci,"t1",1,c.t1[1])}</div><div class="row" style="flex-wrap:nowrap;margin-top:4px"><span>隊2</span>${sel(ci,"t2",0,c.t2[0])}${sel(ci,"t2",1,c.t2[1])}</div></div>`).join("")}<div class="mu">本場休息：${S.players.filter(p=>!on.has(p.id)).map(p=>esc(p.name)).join("、")||"無"}</div></div></div>`}
+ el.innerHTML=h;if(EO){const s2=$("#m .sheet>div");if(s2)s2.scrollTop=st0}
  el.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{S.cur[+b.dataset.n]++;save();renderM()});
  el.querySelectorAll("[data-prev]").forEach(b=>b.onclick=()=>{S.cur[+b.dataset.prev]--;save();renderM()});
  el.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{gen();renderM()});
- el.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{ER=S.cur[+b.dataset.ed];EO=true;renderM();$("#er").scrollIntoView({block:"center"})});
+ el.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{ER=S.cur[+b.dataset.ed];EO=true;renderM()});
  $("#eb").onclick=()=>{EO=!EO;renderM()};
- if(EO){$("#er").onchange=e=>{ER=+e.target.value;renderM()};el.querySelectorAll("select[data-e]").forEach(s=>s.onchange=()=>{const [ci,t,k]=s.dataset.e.split(",");setP(ER,+ci,t,+k,+s.value)})}
+ if(EO){$("#ok").onclick=()=>{EO=false;renderM()};$("#sh").onclick=e=>{if(e.target.id==="sh"){EO=false;renderM()}};$("#er").onchange=e=>{ER=+e.target.value;renderM()};el.querySelectorAll("select[data-e]").forEach(s=>s.onchange=()=>{const [ci,t,k]=s.dataset.e.split(",");setP(ER,+ci,t,+k,+s.value)})}
 }
 function renderM_old(){
  const el=$("#m");
