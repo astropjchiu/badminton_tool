@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>羽球排點小幫手</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f7f5;--card:#fff;--tx:#1d2b24;--mu:#66756d;--ac:#1f8a5b;--bd:#d9e3dd;--ca:#e0653a;--cb:#3a7be0;--court:#2f9e6b}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a16;--card:#1b2620;--tx:#e8f0eb;--mu:#93a49a;--ac:#3cc88a;--bd:#2d3b33;--court:#237a53}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,"Noto Sans TC","PingFang TC",sans-serif}
+main{max-width:760px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:8px 0}
+nav{display:flex;gap:6px;margin:8px 0 12px}
+nav button{flex:1;padding:13px 4px;font-size:16px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;cursor:pointer}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 10px}
+input,select,button.b{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+button.b{cursor:pointer;background:var(--card)}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--bd);border-radius:20px;padding:3px 6px 3px 10px;margin:3px}
+.chip i{font-style:normal;font-size:12px;color:#fff;border-radius:10px;padding:0 6px}
+.A{background:var(--ca)}.B{background:var(--cb)}
+.chip button{border:0;background:none;color:var(--mu);cursor:pointer;font-size:22px;padding:2px 10px}.cc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:center}.cc h3{margin:0 0 6px;font-size:20px}.warn{color:#d33;font-size:14px}.nx{font-size:15px;color:var(--mu);margin:6px 0}
+label.ck{display:flex;gap:8px;padding:4px 0;align-items:center}
+.mu{color:var(--mu);font-size:13px}
+.courts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.court{text-align:center;font-weight:600}
+svg{width:100%;max-width:340px;height:auto}
+table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left}
+.bar{height:8px;background:var(--ac);border-radius:4px;min-width:2px}
+.hide{display:none}.tgs{display:flex;flex-wrap:wrap;gap:8px}.tg{min-height:44px;padding:8px 16px;border:1px solid var(--bd);border-radius:22px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px;cursor:pointer}.tg.on{background:var(--ac);border-color:var(--ac);color:#fff}
+</style></head><body><main>
+<h1>🏸 羽球排點小幫手</h1>
+<nav><button data-t="s" class="on">賽前設定</button><button data-t="m">對戰場次</button><button data-t="t">出賽統計</button></nav>
+
+<section id="s">
+<div class="card"><h2>① 球員</h2>
+<div class="row"><input id="pn" placeholder="球員名稱（可多位，空格分隔）" maxlength="8" style="flex:1;min-width:120px">
+<select id="pl"><option>A</option><option>B</option></select>
+<button class="b p" id="add">新增</button></div>
+<div class="mu" style="margin-top:6px">程度 A 較強、B 較弱。點程度標籤可切換 A／B；比賽中途新增的球員會優先上場。</div>
+<div id="plist" style="margin-top:6px"></div></div>
+<div class="card"><h2>② 場地</h2>
+<div class="row"><select id="nc"></select><span id="cn" class="mu"></span></div></div>
+<div class="card"><h2>③ 排點方式</h2><div id="crit" class="tgs"></div></div>
+<div class="card"><h2>④ 一次生成幾場</h2>
+<div class="row"><input id="bn" type="number" min="1" max="30" style="width:80px"><span class="mu">一「場」＝所有場地同時開打的一輪</span></div></div>
+<div class="row"><button class="b p" id="gen" style="flex:1;padding:12px">生成</button><button class="b" id="reset">清除全部排點</button></div>
+<div id="msg" class="mu" style="margin-top:8px"></div>
+</section>
+
+<section id="m" class="hide"></section>
+<section id="t" class="hide"></section>
+</main>
+<script>
+const CR=[["even","上場次數平均"],["rest","避免連續上場"],["lv","實力平均"],["pair","避免重複搭檔"],["opp","避免重複對手"],["grp","同程度同場"]];
+let S={players:[],nid:1,courts:2,batch:8,crit:{even:1,rest:1,lv:1,pair:1,opp:1,grp:0},rounds:[],cur:[0,0,0,0,0,0]};
+try{const x=localStorage.getItem("bm");if(x)S=Object.assign(S,JSON.parse(x))}catch(e){}
+const $=s=>document.querySelector(s);
+if(!Array.isArray(S.cur))S.cur=[0,0,0,0,0,0];
+const save=()=>{try{localStorage.setItem("bm",JSON.stringify(S))}catch(e){}};
+const P=id=>S.players.find(p=>p.id===id);
+const L=n=>String.fromCharCode(65+n)+"場地";
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function tab(t){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+ ["s","m","t"].forEach(k=>$("#"+k).classList.toggle("hide",k!==t));
+ if(t==="m"){renderM();try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}}if(t==="t")renderT();}
+
+function renderS(){
+ $("#plist").innerHTML=S.players.map(p=>`<span class="chip">${esc(p.name)}<i class="${p.lv}" data-l="${p.id}" style="cursor:pointer;padding:3px 10px">${p.lv}</i><button data-d="${p.id}" ${S.rounds.length?"disabled title='已有排點，請先清除'":""}>×</button></span>`).join("")||'<span class="mu">尚未新增球員</span>';
+ $("#plist").querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{S.players=S.players.filter(p=>p.id!=b.dataset.d);save();renderS()});
+ $("#plist").querySelectorAll("i[data-l]").forEach(i=>i.onclick=()=>{const p=P(+i.dataset.l);p.lv=p.lv==="A"?"B":"A";save();renderS()});
+ $("#nc").innerHTML=[1,2,3,4,5,6].map(n=>`<option value="${n}" ${n==S.courts?"selected":""}>${n} 面</option>`).join("");
+ $("#cn").textContent=Array.from({length:S.courts},(_,i)=>L(i)).join("、");
+ $("#crit").innerHTML=CR.map(([k,n])=>`<button class="tg ${S.crit[k]?"on":""}" data-k="${k}">${n}</button>`).join("");
+ $("#crit").querySelectorAll("button").forEach(c=>c.onclick=()=>{const k=c.dataset.k;S.crit[k]=S.crit[k]?0:1;c.classList.toggle("on",!!S.crit[k]);save()});
+ $("#bn").value=S.batch;
+}
+$("#add").onclick=()=>{const ns=$("#pn").value.split(/[,，、\s]+/).filter(Boolean);if(!ns.length)return;const dup=[];ns.forEach(n=>{if(S.players.some(p=>p.name===n))dup.push(n);else S.players.push({id:S.nid++,name:n,lv:$("#pl").value})});$("#pn").value="";$("#msg").textContent=dup.length?"已略過重複名字："+dup.join("、"):"";save();renderS();
+ 
+ };
+$("#pn").onkeydown=e=>{if(e.key==="Enter")$("#add").click()};
+$("#nc").onchange=e=>{S.courts=+e.target.value;save();renderS()};
+$("#bn").onchange=e=>{S.batch=Math.max(1,Math.min(30,+e.target.value||8));e.target.value=S.batch;save()};
+$("#reset").onclick=()=>{if(!S.rounds.length||confirm("確定清除所有已生成的場次？")){S.rounds=[];S.cur=[0,0,0,0,0,0];save();renderS();$("#msg").textContent="已清除"}};
+$("#gen").onclick=()=>{const m=gen();$("#msg").textContent=m;if(m.startsWith("已生成"))tab("m")};
+
+function gen(){
+ const pl=S.players;if(pl.length<4)return"至少需要 4 位球員";
+ const nc=Math.min(S.courts,Math.floor(pl.length/4)),need=nc*4,C=S.crit,st=p=>P(p).lv==="A"?2:1;
+ const start=S.rounds.length;
+ for(let r=0;r<S.batch;r++){
+  const cnt={},pc={},oc={};pl.forEach(p=>cnt[p.id]=0);
+  const k=(a,b)=>a<b?a+"-"+b:b+"-"+a;
+  S.rounds.forEach(R=>R.forEach(c=>{[...c.t1,...c.t2].forEach(i=>cnt[i]++);
+   pc[k(...c.t1)]=(pc[k(...c.t1)]||0)+1;pc[k(...c.t2)]=(pc[k(...c.t2)]||0)+1;
+   c.t1.forEach(a=>c.t2.forEach(b=>oc[k(a,b)]=(oc[k(a,b)]||0)+1))}));
+  const last=new Set(S.rounds.length?S.rounds[S.rounds.length-1].flatMap(c=>[...c.t1,...c.t2]):[]);
+  const pick=pl.map(p=>({id:p.id,s:(C.even?cnt[p.id]*10:0)+(C.rest&&last.has(p.id)?100:0)+Math.random()*(C.even?3:10)}))
+   .sort((a,b)=>a.s-b.s).slice(0,need).map(x=>x.id);
+  let best=null,bc=1e9;
+  for(let t=0;t<300;t++){
+   const sh=pick.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);if(C.grp)sh.sort((a,b)=>st(b)-st(a));const cs=[];let tot=0;
+   for(let c=0;c<nc;c++){
+    const [a,b,x,y]=sh.slice(c*4,c*4+4);
+    let bs=null,bcs=1e9;
+    [[[a,b],[x,y]],[[a,x],[b,y]],[[a,y],[b,x]]].forEach(([t1,t2])=>{
+     let v=Math.random()*.5;
+     if(C.pair)v+=((pc[k(...t1)]||0)**2+(pc[k(...t2)]||0)**2)*10;
+     if(C.opp)t1.forEach(p=>t2.forEach(q=>v+=(oc[k(p,q)]||0)**2*3));
+     if(C.lv)v+=Math.abs(t1.reduce((s,i)=>s+st(i),0)-t2.reduce((s,i)=>s+st(i),0))*8;
+     if(v<bcs){bcs=v;bs={t1,t2}}});
+    cs.push(bs);tot+=bcs;if(C.grp&&new Set([a,b,x,y].map(i=>P(i).lv)).size>1)tot+=20}
+   if(tot<bc){bc=tot;best=cs}}
+  S.rounds.push(best);
+ }
+ 
+ for(let ci=0;ci<nc;ci++)if(!S.rounds.slice(0,start).some(R=>R[ci]))S.cur[ci]=start;
+ const cn={};pl.forEach(p=>cn[p.id]=0);S.rounds.forEach(R=>R.forEach(c=>[...c.t1,...c.t2].forEach(i=>cn[i]++)));const v=Object.values(cn);
+ save();return`已生成 ${S.batch} 場（共 ${S.rounds.length} 場）；每人累計上場 ${Math.min(...v)}～${Math.max(...v)} 場`;
+}
+
+function court(c){
+ const n=(id,x,y)=>{const p=P(id);if(!p)return"";const nm=esc(p.name);
+  return`<text x="${x}" y="${y}" text-anchor="middle" font-size="${Math.max(11,Math.min(26,Math.floor(84/[...p.name].length)))}" font-weight="700" fill="#fff">${nm}</text>`};
+ return`<svg viewBox="0 0 200 300"><rect x="2" y="2" width="196" height="296" rx="8" fill="var(--court)"/>
+ <g stroke="#fff" stroke-width="2" fill="none"><rect x="12" y="12" width="176" height="276"/><line x1="12" y1="110" x2="188" y2="110"/><line x1="12" y1="190" x2="188" y2="190"/><line x1="100" y1="12" x2="100" y2="110"/><line x1="100" y1="190" x2="100" y2="288"/></g>
+ <line x1="4" y1="150" x2="196" y2="150" stroke="#fff" stroke-width="4" stroke-dasharray="4 3"/>
+ ${n(c.t1[0],56,82)}${n(c.t1[1],144,82)}${n(c.t2[0],56,237)}${n(c.t2[1],144,237)}</svg>`;
+}
+let ER=0,EO=false;
+function setP(r,ci,t,k,id){const R=S.rounds[r],m=R[ci],old=m[t][k];R.forEach(c=>["t1","t2"].forEach(tt=>[0,1].forEach(q=>{if(c[tt][q]===id)c[tt][q]=old})));m[t][k]=id;save();renderM()}
+function renderM(){
+ const el=$("#m"),n=S.rounds.length;
+ if(!n){el.innerHTML='<div class="card mu">還沒有排點結果，請先到「賽前設定」按生成。</div>';return}
+ const nc=Math.max(...S.rounds.map(r=>r.length)),nm=id=>esc(P(id)?P(id).name:"?"),tm=m=>m.t1.map(nm).join("＋")+" vs "+m.t2.map(nm).join("＋");
+ const cu=ci=>{const m=S.rounds[S.cur[ci]]&&S.rounds[S.cur[ci]][ci];return m?[...m.t1,...m.t2]:[]};
+ const clash=(ids,ci)=>{const o=[];for(let cj=0;cj<nc;cj++)if(cj!==ci)cu(cj).forEach(x=>{if(ids.includes(x))o.push(nm(x)+" 還在 "+L(cj))});return o.join("、")};
+ const busy=new Set();for(let ci=0;ci<nc;ci++)cu(ci).forEach(x=>busy.add(x));
+ let h='<div class="courts">';
+ for(let ci=0;ci<nc;ci++){
+  const i=S.cur[ci],m=S.rounds[i]&&S.rounds[i][ci],nx=S.rounds[i+1]&&S.rounds[i+1][ci];
+  if(!m){h+=`<div class="cc"><h3>${L(ci)}</h3><div style="font-size:18px">已打完</div><button class="b p" data-more style="width:100%;margin-top:8px">再生成 ${S.batch} 場</button><button class="b" data-prev="${ci}" style="width:100%;margin-top:8px" ${i?"":"disabled"}>← 上一場</button></div>`;continue}
+  const w1=clash([...m.t1,...m.t2],ci),w2=nx?clash([...nx.t1,...nx.t2],ci):"";
+  h+=`<div class="cc"><h3>${L(ci)} <span class="mu">第 ${i+1} 場／共 ${n} 場</span></h3>${court(m)}${w1?`<div class="warn">⚠ ${w1}</div>`:""}<div class="nx">下一場：${nx?tm(nx):"（尚無，請再生成）"}</div>${w2?`<div class="warn">⚠ ${w2}</div>`:""}<div class="row"><button class="b" data-prev="${ci}" ${i?"":"disabled"}>←</button><button class="b p" data-n="${ci}" style="flex:1;min-height:52px;font-weight:700">本場結束，下一場 →</button><button class="b" data-ed="${ci}">✎</button></div></div>`}
+ h+='</div>';
+ const rest=S.players.filter(p=>!busy.has(p.id)).map(p=>esc(p.name)).join("、");
+ h+=`<div class="card" style="margin-top:12px"><h2>目前休息</h2><div style="font-size:20px;font-weight:600">${rest||"無"}</div></div><div class="row"><button class="b" data-more>再生成 ${S.batch} 場</button><button class="b" id="eb">✎ 手動調整</button></div>`;
+ if(EO){ER=Math.min(ER,n-1);const R=S.rounds[ER],on=new Set(R.flatMap(c=>[...c.t1,...c.t2]));
+  const sel=(ci,t,k,v)=>`<select data-e="${ci},${t},${k}" style="flex:1;min-width:0">${S.players.map(p=>`<option value="${p.id}" ${p.id===v?"selected":""}>${esc(p.name)}</option>`).join("")}</select>`;
+  h+=`<div class="card" style="margin-top:12px"><h2>✎ 手動調整</h2><div class="row"><span>調整第</span><select id="er">${Array.from({length:n},(_,i)=>`<option value="${i}" ${i===ER?"selected":""}>${i+1}</option>`).join("")}</select><span>場</span></div><div class="mu" style="margin:6px 0">選到本場已在其他位置的人會自動對調；選休息中的人則換下原本的人。</div>${R.map((c,ci)=>`<div style="margin:10px 0"><b>${L(ci)}</b><div class="row" style="flex-wrap:nowrap;margin-top:4px"><span>隊1</span>${sel(ci,"t1",0,c.t1[0])}${sel(ci,"t1",1,c.t1[1])}</div><div class="row" style="flex-wrap:nowrap;margin-top:4px"><span>隊2</span>${sel(ci,"t2",0,c.t2[0])}${sel(ci,"t2",1,c.t2[1])}</div></div>`).join("")}<div class="mu">本場休息：${S.players.filter(p=>!on.has(p.id)).map(p=>esc(p.name)).join("、")||"無"}</div></div>`}
+ el.innerHTML=h;
+ el.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{S.cur[+b.dataset.n]++;save();renderM()});
+ el.querySelectorAll("[data-prev]").forEach(b=>b.onclick=()=>{S.cur[+b.dataset.prev]--;save();renderM()});
+ el.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{gen();renderM()});
+ el.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{ER=S.cur[+b.dataset.ed];EO=true;renderM();$("#er").scrollIntoView({block:"center"})});
+ $("#eb").onclick=()=>{EO=!EO;renderM()};
+ if(EO){$("#er").onchange=e=>{ER=+e.target.value;renderM()};el.querySelectorAll("select[data-e]").forEach(s=>s.onchange=()=>{const [ci,t,k]=s.dataset.e.split(",");setP(ER,+ci,t,+k,+s.value)})}
+}
+function renderM_old(){
+ const el=$("#m");
+ if(!S.rounds.length){el.innerHTML='<div class="card mu">還沒有排點結果，請先到「賽前設定」按生成。</div>';return}
+ if(S.cur>=S.rounds.length){el.innerHTML=`<div class="card"><h2>🎉 目前排定的場次都打完了</h2><div class="row"><button class="b p" id="more">再生成 ${S.batch} 場</button><button class="b" id="prev">回上一場</button></div></div>`;
+  $("#more").onclick=()=>{S.cur=S.rounds.length;const m=gen();save();renderM()};$("#prev").onclick=()=>{S.cur--;save();renderM()};return}
+ const R=S.rounds[S.cur],on=new Set(R.flatMap(c=>[...c.t1,...c.t2]));
+ const rest=S.players.filter(p=>!on.has(p.id)).map(p=>esc(p.name)).join("、")||"無";
+ const nxt=S.rounds.slice(S.cur+1);
+ el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">第 ${S.cur+1} 場 <span class="mu">／ 共 ${S.rounds.length} 場</span></h2></div>
+ <div class="courts" style="margin-top:10px">${R.map((c,i)=>`<div class="court">${L(i)}${court(c)}</div>`).join("")}</div>
+ <div class="mu" style="margin-top:8px">本場休息：${rest}</div>
+ <div class="row" style="margin-top:12px"><button class="b" id="prev" ${S.cur?"":"disabled"}>← 上一場</button><button class="b p" id="next" style="flex:1;padding:12px">本場結束，下一場 →</button></div></div>
+ ${nxt.length?`<div class="card"><h2>接下來</h2>${nxt.slice(0,3).map((r,i)=>`<div style="margin-bottom:8px"><b>第 ${S.cur+i+2} 場</b><div class="mu">${r.map((c,j)=>`${L(j)}：${c.t1.map(x=>esc(P(x).name)).join("＋")} vs ${c.t2.map(x=>esc(P(x).name)).join("＋")}`).join("<br>")}</div></div>`).join("")}</div>`:""}`;
+ $("#next").onclick=()=>{S.cur++;save();renderM()};
+ $("#prev").onclick=()=>{S.cur--;save();renderM()};
+}
+function renderT(){
+ const done={},plan={};S.players.forEach(p=>{done[p.id]=0;plan[p.id]=0});
+ S.rounds.forEach((R,i)=>R.forEach((c,ci)=>[...c.t1,...c.t2].forEach(id=>{if(plan[id]!=null){plan[id]++;if(i<=S.cur[ci])done[id]++}})));
+ const mx=Math.max(1,...Object.values(plan));
+ $("#t").innerHTML=`<div class="card"><h2>出賽統計</h2><div class="mu" style="margin-bottom:8px">「已出賽」含目前進行中的場次；「已排定」為已生成的總場數。</div>
+ <table><tr><th>球員</th><th>程度</th><th>已出賽</th><th>已排定</th><th style="width:30%"></th></tr>
+ ${S.players.map(p=>`<tr><td>${esc(p.name)}</td><td><i class="chip ${p.lv}" style="padding:0 7px;color:#fff;font-style:normal;font-size:12px;margin:0">${p.lv}</i></td><td><b>${done[p.id]}</b></td><td>${plan[p.id]}</td><td><div class="bar" style="width:${plan[p.id]/mx*100}%"></div></td></tr>`).join("")||'<tr><td colspan="5" class="mu">尚無球員</td></tr>'}</table></div>`;
+}
+renderS();
+</script></body></html>
